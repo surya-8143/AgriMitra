@@ -1,0 +1,23 @@
+# Git
+.git
+.gitignore
+
+# Flutter / Dart
+.dart_tool/
+.idea/
+.vscode/
+build/
+android/.gradle
+android/local.properties
+ios/.symlinks
+ios/Pods/
+
+# Never send env files into the build
+.env
+assets/.env
+
+# Misc
+.DS_Store
+
+# Test files
+test/
