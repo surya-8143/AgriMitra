@@ -1,0 +1,25 @@
+# Virtual Environment
+.venv/
+venv/
+
+# Environment (keep .env.example)
+.env
+.env.local
+
+# Logs
+logs/
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+
+# Uploads
+uploads/
+
+# IDE
+.vscode/
+.idea/
