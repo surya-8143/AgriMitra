@@ -1,0 +1,25 @@
+services:
+  db:
+    ports: !reset []
+  redis:
+    container_name: agrimitra_local_redis
+    ports: !reset []
+  backend:
+    ports: !override
+      - "127.0.0.1:8001:8000"
+    environment:
+      ALLOWED_ORIGINS: http://localhost:8080,http://localhost:3002
+  admin_dashboard:
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8001
+    ports: !override
+      - "127.0.0.1:3002:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8001
+  flutter_web:
+    build:
+      args:
+        BASE_URL: http://localhost:8001
+    ports: !override
+      - "127.0.0.1:8080:80"

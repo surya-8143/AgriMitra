@@ -1,0 +1,19 @@
+# Root-level secrets
+.env
+
+# OS / build noise
+.DS_Store
+build_log*.txt
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Logs
+*.log
+
+# Git LFS pointer files whose model weights are not in this checkout.
+# Remove these lines if you add the real .keras files (tracked via Git LFS).
+backend/app/ml_models/Disease_Classification_v1.keras
+ml_models/Disease_Classification_v1.keras
+ml_models/Disease_Classification_v2.keras
