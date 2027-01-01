@@ -28,8 +28,8 @@ An AI-powered agricultural solution that helps farmers diagnose crop diseases us
   - [Frontend](#frontend)
 - [Environment Variables](#environment-variables)
 - [Testing](#testing)
-- [Database Seeding](#database-seeding)
 - [Database Backups](#database-backups)
+- [Demo Accounts (Local Only)](#demo-accounts-local-only)
 - [API Overview](#api-overview)
 - [Development Guidelines](#development-guidelines)
 
@@ -45,9 +45,14 @@ An AI-powered agricultural solution that helps farmers diagnose crop diseases us
 Get the entire system running in minutes:
 
 ```bash
+# First time only: create .env, then fill in the required values
+cp .env.example .env
+
 # Build and start all services
 docker-compose up --build -d
 ```
+
+This also creates [demo accounts](#demo-accounts-local-only) in your local database.
 
 Access the apps:
 - **Mobile App (Web)**: http://localhost:8080
@@ -186,7 +191,7 @@ See [DEVOPS.md](docs/DEVOPS.md) for environment variable setup and step-by-step 
 │   │   ├── database.py     # DB connection & session
 │   │   ├── seed.py         # Database seeding
 │   │   └── main.py         # App entry point
-│   ├── tests/              # Pytest integration tests (59 tests)
+│   ├── tests/              # Pytest integration tests (72 tests)
 │   └── requirements.txt
 ├── frontend/
 │   ├── flutter_app/        # Mobile App (Flutter + Riverpod)
@@ -194,7 +199,7 @@ See [DEVOPS.md](docs/DEVOPS.md) for environment variable setup and step-by-step 
 │   │   │   ├── config/     # Theme & routes
 │   │   │   ├── core/       # API client, services, utils
 │   │   │   └── features/   # auth, diagnosis, farm, community, market, etc.
-│   │   ├── test/           # Flutter tests (54 tests)
+│   │   ├── test/           # Flutter tests (62 tests)
 │   │   └── pubspec.yaml
 │   └── admin_dashboard/    # Next.js Admin Dashboard
 │       ├── src/
@@ -407,11 +412,15 @@ See [DEVOPS.md](docs/DEVOPS.md) for full restore instructions and troubleshootin
 
 ---
 
-## Default Credentials
+## Demo Accounts (Local Only)
+
+> **These accounts exist only on your own computer.** They do not work on the live site.
+
+The backend creates them at startup only when `SEED_DEMO_ACCOUNTS=true`. The setting is off by default and on in `docker-compose.yml`. Without Docker, set it in `backend/.env`. Never turn it on for a public server, because everyone can read these passwords.
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | admin@cropdiagnosis.com | admin123 |
+| Admin | admin@cropdiagnosis.com | the `DEMO_ADMIN_PASSWORD` you set in `.env` |
 | Farmer | farmer1@example.com | farmer123 |
 | Farmer | farmer2@example.com | farmer123 |
 | Expert (Approved) | expert1@example.com | expert123 |
@@ -427,6 +436,8 @@ See [DEVOPS.md](docs/DEVOPS.md) for full restore instructions and troubleshootin
 | `JWT_SECRET_KEY` | Secret for JWT tokens | `your-secret-key-here` |
 | `ALLOWED_ORIGINS` | CORS allowed origins | `http://localhost:3000,http://localhost:8080` |
 | `DEBUG` | Enable debug mode | `true` or `false` |
+| `SEED_DEMO_ACCOUNTS` | Create the [demo accounts](#demo-accounts-local-only) at startup. Off by default, for local use only | `true` or `false` |
+| `DEMO_ADMIN_PASSWORD` | Password of the demo admin. Required when `SEED_DEMO_ACCOUNTS=true` | a password you choose |
 | `REDIS_URL` | Redis connection string (optional) | `redis://localhost:6379/0` |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name (production uploads) | `your-cloud` |
 | `CLOUDINARY_API_KEY` | Cloudinary API key | from Cloudinary dashboard |
@@ -440,7 +451,7 @@ See [DEVOPS.md](docs/DEVOPS.md) for full restore instructions and troubleshootin
 
 ## ML Model
 
-The backend loads a **Keras model** at startup (`Disease_Classification_v2.keras`) and falls back to TFLite (`Disease_Classification_v2_compressed.tflite`) if the Keras model is unavailable. Inference runs entirely server-side — the Flutter app uploads the image to `POST /diagnosis/predict` and receives the full diagnosis result.
+The backend loads a **Keras model** at startup (`Disease_Classification_v2.keras`) and falls back to TFLite (`Disease_Classification_v2_compressed.tflite`) if the Keras model is unavailable. Inference runs entirely server-side — the Flutter app (mobile and web) uploads the image to `POST /diagnosis/predict` and receives the full diagnosis result.
 
 The **DSS Advisory Engine** (`backend/app/services/dss_service.py`) then takes the disease label and generates a risk-scored advisory using CSV tables covering 19 crops and 38+ disease categories.
 
@@ -460,6 +471,9 @@ The **DSS Advisory Engine** (`backend/app/services/dss_service.py`) then takes t
 
 ### Quick Start with Docker
 ```bash
+# First time only: create .env, then fill in the required values
+cp .env.example .env
+
 # Build and start all services
 docker-compose up --build -d
 

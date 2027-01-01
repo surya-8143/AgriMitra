@@ -39,7 +39,7 @@ AI-powered crop disease diagnosis platform for farmers with expert consultation,
 
 ## ML Model Architecture
 
-The system uses **server-side Keras/TFLite inference** — the Flutter mobile app uploads the image to the backend, which runs the ML model and returns the full diagnosis. The backend also hosts a **DSS (Decision Support System)** for actionable advisories.
+The system uses **server-side Keras/TFLite inference** — the Flutter app (mobile and web) uploads the image to the backend, which runs the ML model and returns the full diagnosis. The backend also hosts a **DSS (Decision Support System)** for actionable advisories.
 
 ### 1. Server-Side Disease Classification (Keras / TFLite)
 - **Primary model**: `Disease_Classification_v2.keras` (322 MB, ResNet50-based, preferred)
@@ -51,7 +51,7 @@ The system uses **server-side Keras/TFLite inference** — the Flutter mobile ap
 - **Input**: Crop leaf/plant images uploaded via `POST /diagnosis/predict` (224×224 RGB)
 - **Output**: Disease label (e.g., `apple_apple_scab`) + confidence score
 - **Classes**: 19 crops, 38+ disease categories including healthy states
-- **Web fallback**: Flutter Web cannot run TFLite in a browser — uses local label simulation
+- **Web**: uses the same server-side model as mobile; if the server cannot answer, the app shows an error and no result
 
 ### 2. Backend DSS Advisory Engine
 - **Location**: `backend/app/services/dss_service.py`

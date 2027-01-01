@@ -131,7 +131,7 @@ async def init_data() -> None:
     
     async with async_session_maker() as session:
         try:
-            # Run user and question seeding
+            # Seed market prices (and demo accounts, if switched on)
             await seed_database(session)
             
             # Seed encyclopedia data if empty

@@ -39,6 +39,11 @@ class Settings(BaseSettings):
     app_name: str = "AI Crop Disease Diagnosis System"
     debug: bool = False  # never default to debug: it exposes error details and opens CORS
 
+    # Demo accounts (admin, farmers, experts) and their sample questions.
+    # For local use only: the logins are published in the README.
+    seed_demo_accounts: bool = False
+    demo_admin_password: str = ""  # required when seed_demo_accounts is on
+
     # Redis Cache
     redis_url: str = ""              # e.g. redis://localhost:6379/0 — leave empty to disable
     redis_max_connections: int = 10  # connection pool size

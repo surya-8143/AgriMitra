@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS users (
     qualification TEXT,
     experience_years INTEGER,
     location VARCHAR(255),
+    is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    otp_code VARCHAR(6),
+    otp_created_at TIMESTAMP,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -130,16 +133,7 @@ CREATE INDEX IF NOT EXISTS idx_market_prices_recorded_at ON market_prices(record
 CREATE INDEX IF NOT EXISTS idx_system_logs_level ON system_logs(level);
 CREATE INDEX IF NOT EXISTS idx_system_logs_created_at ON system_logs(created_at);
 
--- Create default admin user (password: admin123)
--- Note: In production, change this password immediately!
-INSERT INTO users (email, password_hash, full_name, role, status) 
-VALUES (
-    'admin@cropdiagnosis.com',
-    '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4.iy3GxWRgC1zGZe',
-    'System Admin',
-    'ADMIN',
-    'ACTIVE'
-) ON CONFLICT (email) DO NOTHING;
+-- This file creates no accounts. For local demo accounts, see SEED_DEMO_ACCOUNTS in backend/.env.example.
 
 -- Insert sample market prices
 INSERT INTO market_prices (commodity, price, unit, location, trend, change_percent, min_price, max_price, recorded_at) VALUES
@@ -169,5 +163,4 @@ ON CONFLICT DO NOTHING;
 DO $$
 BEGIN
     RAISE NOTICE 'Database initialized successfully!';
-    RAISE NOTICE 'Default admin: admin@cropdiagnosis.com / admin123';
 END $$;

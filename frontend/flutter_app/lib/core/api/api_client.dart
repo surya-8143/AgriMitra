@@ -125,6 +125,7 @@ class ApiClient {
     String path, {
     required Uint8List bytes,
     required String filename,
+    String? mimeType,
     String fieldName = 'file',
     Map<String, dynamic>? fields,
   }) async {
@@ -132,6 +133,8 @@ class ApiClient {
       fieldName: MultipartFile.fromBytes(
         bytes,
         filename: filename,
+        // Without a type, Dio guesses it from the file name.
+        contentType: mimeType == null ? null : DioMediaType.parse(mimeType),
       ),
       if (fields != null) ...fields,
     });

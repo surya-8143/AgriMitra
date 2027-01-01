@@ -1,11 +1,13 @@
 """
 Farmer Routes - Diagnosis and Question Endpoints
 """
+import logging
 import uuid
 from typing import Optional, List
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form, Body
+from PIL import UnidentifiedImageError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 
@@ -18,6 +20,8 @@ from app.services.diagnosis_service import get_diagnosis_service
 from app.services.storage_service import get_storage_service
 from app.schemas.diagnosis import DiagnosisResponse, DiagnosisSummary
 from app.schemas.question import QuestionCreate, QuestionResponse, AnswerResponse
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/diagnosis", tags=["Farmer - Diagnosis"])
 
@@ -52,15 +56,28 @@ async def predict_disease(
         category="diagnosis"
     )
     
-    # Process diagnosis
-    result = await diagnosis_service.process_diagnosis(
-        image_path=media_path,
-        media_type=media_type,
-        user_id=current_user.id,
-        crop_type=crop_type,
-        location=location,
-        db=db,
-    )
+    # Process diagnosis. Expected failures become handled errors here: an uncaught
+    # one is sent without CORS headers, so the web app could not show the reason.
+    try:
+        result = await diagnosis_service.process_diagnosis(
+            image_path=media_path,
+            media_type=media_type,
+            user_id=current_user.id,
+            crop_type=crop_type,
+            location=location,
+            db=db,
+        )
+    except UnidentifiedImageError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="This photo could not be read. Please try another one.",
+        ) from exc
+    except RuntimeError as exc:  # no model is loaded, or it failed
+        logger.exception("Prediction failed")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The diagnosis model is not available right now. Please try again later.",
+        ) from exc
     
     # Attach GPS coordinates if provided (for disease outbreak map)
     if latitude is not None and longitude is not None and "id" in result:
@@ -87,8 +104,8 @@ async def save_diagnosis_advisory(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Save DSS advisory and disease_id for an existing diagnosis.
-    Called by the Flutter app after on-device TFLite prediction + DSS call.
+    Save DSS advisory, plant and location for an existing diagnosis.
+    Called by the Flutter app after /diagnosis/predict and the DSS call.
     """
     from sqlalchemy import select, update
     

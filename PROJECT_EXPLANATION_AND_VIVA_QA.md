@@ -987,7 +987,7 @@ messages = [
 | Why not LLM | Hallucination risk, cost, offline requirement, determinism needed |
 | Confidence | Softmax probability of top predicted class |
 | Model file size | 322 MB (Keras) → 46 MB (TFLite compressed) → 23 MB (noflex) |
-| Total tests | 59 backend (Pytest) + 54 Flutter + Admin (Vitest) |
+| Total tests | 72 backend (Pytest) + 62 Flutter + Admin (Vitest) |
 
 ---
 

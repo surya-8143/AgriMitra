@@ -137,19 +137,17 @@ All endpoints are rate-limited to **60 requests per minute per IP address**.
 }
 ```
 
+Errors: `415` unsupported file type, `422` photo cannot be read, `503` no model is loaded. The `detail` text is meant for the user.
+
 ### Save DSS Advisory to Diagnosis
 
 `POST /diagnosis/{id}/save-advisory`
 
-> Stores a DSS advisory snapshot and GPS coordinates into an existing diagnosis record.
+> Stores a DSS advisory snapshot, the plant and GPS coordinates into an existing diagnosis record. The prediction itself is already stored by `/diagnosis/predict`, so the app does not send it back.
 
 ```json
 // Request body
 {
-  "disease_id": "apple_apple_scab",
-  "disease": "Apple Scab",
-  "confidence": 0.92,
-  "severity": "moderate",
   "plant": "Apple",
   "latitude": 12.9716,
   "longitude": 77.5946,
@@ -163,7 +161,7 @@ All endpoints are rate-limited to **60 requests per minute per IP address**.
 }
 
 // Response 200
-{ "status": "ok", "updated_fields": ["disease_id", "dss_advisory", "latitude", "longitude"] }
+{ "status": "ok", "updated_fields": ["dss_advisory", "crop_type", "latitude", "longitude"] }
 ```
 
 ### Get DSS Advisory

@@ -3,10 +3,17 @@ import httpx
 import sys
 import os
 
-# Add parent dir to path if needed (though we're running http requests so it doesn't matter much)
+# Add the parent directory to sys.path
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from app.config import get_settings
 
 async def test_admin_access():
     base_url = "http://localhost:8000"
+    password = get_settings().demo_admin_password
+    if not password:
+        print("Set DEMO_ADMIN_PASSWORD first (see .env.example)")
+        return
     
     # 1. Login
     print("Logging in...")
@@ -14,7 +21,7 @@ async def test_admin_access():
         try:
             resp = await client.post(f"{base_url}/auth/login", json={
                 "email": "admin@cropdiagnosis.com",
-                "password": "admin_password"
+                "password": password
             })
             
             if resp.status_code != 200:

@@ -16,8 +16,14 @@ if _env_path.exists():
     load_dotenv(_env_path)
 
 BASE = os.environ.get("LIVE_API_URL", "").rstrip("/")
-if not BASE:
-    raise SystemExit("ERROR: Set LIVE_API_URL in your .env file (see .env.example at project root)")
+# An account you registered on the live site yourself. The demo accounts exist only locally.
+EMAIL = os.environ.get("LIVE_TEST_EMAIL", "")
+PASSWORD = os.environ.get("LIVE_TEST_PASSWORD", "")
+if not (BASE and EMAIL and PASSWORD):
+    raise SystemExit(
+        "ERROR: Set LIVE_API_URL, LIVE_TEST_EMAIL and LIVE_TEST_PASSWORD in your .env file "
+        "(see .env.example at project root)"
+    )
 
 
 def req(method, path, body=None, token=None, timeout=30):
@@ -96,9 +102,9 @@ section("1. Health")
 s, d = req("GET", "/health", timeout=15)
 print(f"  HTTP {s}  {d}")
 
-# ── 2. Login farmer1 (get token) ────────────────────────────
-section("2. Login farmer1@example.com")
-s, d = req("POST", "/auth/login", {"email": "farmer1@example.com", "password": "farmer123"})
+# ── 2. Login (get token) ────────────────────────────────────
+section("2. Login with LIVE_TEST_EMAIL")
+s, d = req("POST", "/auth/login", {"email": EMAIL, "password": PASSWORD})
 print(f"  HTTP {s}")
 token = None
 if s == 200:
@@ -133,11 +139,11 @@ print(f"  HTTP {s}  (should be 201, instant)")
 print(f"  Body: {json.dumps(d)[:300]}")
 
 # ── 5. Register duplicate verified email ────────────────────
-section("5. Register duplicate verified email (farmer1)")
+section("5. Register duplicate verified email")
 s, d = req(
     "POST",
     "/auth/register",
-    {"email": "farmer1@example.com", "password": "any", "full_name": "Dup", "role": "FARMER"},
+    {"email": EMAIL, "password": "any", "full_name": "Dup", "role": "FARMER"},
     timeout=15,
 )
 print(f"  HTTP {s}  (should be 409 Conflict)")

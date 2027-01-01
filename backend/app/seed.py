@@ -1,6 +1,7 @@
 """
 Database Seed Data
-Creates sample users, questions, and other test data for development.
+Creates sample market prices and, only when SEED_DEMO_ACCOUNTS is on, demo
+accounts with sample questions.
 """
 import logging
 from datetime import datetime, timedelta
@@ -9,6 +10,7 @@ import random
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import get_settings
 from app.models.user import User, UserRole, UserStatus
 from app.models.question import Question, QuestionStatus, Answer
 from app.models.market import MarketPrice, TrendType
@@ -18,11 +20,13 @@ logger = logging.getLogger(__name__)
 
 
 async def seed_database(session: AsyncSession) -> None:
-    """Seed sample data for development/testing."""
+    """Seed the market prices and, if switched on, the demo accounts."""
+    settings = get_settings()
     try:
         print("🌱 Starting database seeding...")
-        await seed_users(session)
-        await seed_questions(session)
+        if settings.seed_demo_accounts:
+            await seed_users(session, settings.demo_admin_password)
+            await seed_questions(session)
         await seed_market_prices(session)
         print("✅ Database seeding completed successfully!")
         logger.info("Database seeding completed.")
@@ -32,9 +36,11 @@ async def seed_database(session: AsyncSession) -> None:
         raise
 
 
-async def seed_users(session: AsyncSession) -> None:
-    """Seed sample users (admin, farmers, experts)."""
-    
+async def seed_users(session: AsyncSession, admin_password: str) -> None:
+    """Seed demo users (admin, farmers, experts). Never call this on a public server."""
+    if not admin_password:
+        raise ValueError("DEMO_ADMIN_PASSWORD is required to create the demo accounts")
+
     # Check if admin exists
     print("   Checking for existing admin user...")
     result = await session.execute(
@@ -51,7 +57,7 @@ async def seed_users(session: AsyncSession) -> None:
         # Admin
         User(
             email="admin@cropdiagnosis.com",
-            password_hash=hash_password("admin123"),
+            password_hash=hash_password(admin_password),
             full_name="System Admin",
             phone="+91-9999999999",
             role=UserRole.ADMIN,
