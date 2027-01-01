@@ -156,7 +156,8 @@ class _DiagnosisScreenState extends ConsumerState<DiagnosisScreen> {
         // Merge DSS advisory into the result
         result['dss_advisory'] = dssResult;
 
-        // Persist DSS advisory + TFLite data to backend for history
+        // Save what the backend does not have yet. It already stored its own
+        // disease, confidence and severity, so those are not sent back.
         if (result['id'] != null) {
           try {
             final api = ref.read(apiClientProvider);
@@ -176,12 +177,8 @@ class _DiagnosisScreenState extends ConsumerState<DiagnosisScreen> {
             await api.post(
               '/diagnosis/${result['id']}/save-advisory',
               data: {
-                'disease_id': result['disease_id'],
                 'dss_advisory': dssResult,
-                'disease': result['disease'],
                 'plant': result['plant'],
-                'confidence': result['confidence'],
-                'severity': result['severity'],
                 if (lat != null) 'latitude': lat,
                 if (lng != null) 'longitude': lng,
               },
@@ -217,7 +214,8 @@ class _DiagnosisScreenState extends ConsumerState<DiagnosisScreen> {
         } else if (status != null) {
           errorMessage = 'Server error ($status). Please try again.';
         } else {
-          errorMessage = 'Network error. Check backend URL and connectivity.';
+          errorMessage = 'The diagnosis server did not answer. It may be '
+              'starting up, so please wait a minute and try again.';
         }
       } else {
         errorMessage = e.toString();

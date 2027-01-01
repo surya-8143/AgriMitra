@@ -6,6 +6,7 @@ import '../../../../config/routes.dart';
 import '../../../../config/theme.dart';
 import '../../../../core/api/api_client.dart';
 import '../../../../core/api/api_config.dart';
+import '../../../../core/api/diagnosis_api.dart';
 
 /// History screen showing past diagnoses with filters and dates
 class HistoryScreen extends ConsumerStatefulWidget {
@@ -35,7 +36,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     try {
       final api = ref.read(apiClientProvider);
       final response = await api.get(ApiConfig.diagnosisHistory);
-      final diagnoses = List<Map<String, dynamic>>.from(response.data['diagnoses'] ?? []);
+      final diagnoses = List<Map<String, dynamic>>.from(response.data['diagnoses'] ?? [])
+          .map(normalizeDiagnosis)
+          .toList();
       setState(() {
         _allDiagnoses = diagnoses;
         _applyFilters();

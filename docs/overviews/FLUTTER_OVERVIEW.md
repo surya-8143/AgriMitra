@@ -53,8 +53,7 @@ Here are the major packages used and **why**:
 ### 3. ML & AI (Backend-Driven)
 *   **No on-device ML library** — `tflite_flutter_plus` / `tflite` are **not** dependencies. The TFLite model file is bundled as an asset (`assets/models/`) but inference runs server-side.
 *   **Mobile** (`ml_service_mobile.dart`): uploads image → `POST /diagnosis/predict` → backend Keras/TFLite returns result.
-*   **Web** (`ml_service_web.dart`): TFLite cannot run in a browser, so uses a local label simulation with real disease labels, then calls the DSS advisory endpoint.
-*   **`image`**: Used for resizing and preprocessing images before upload.
+*   **Web** (`ml_service_web.dart`): TFLite cannot run in a browser, so it makes the same request as mobile. Both use `core/api/diagnosis_api.dart`, which throws an error when there is no answer.
 
 ### 4. Hardware & Mapping
 *   **`camera`** (v0.10.5): Accesses the device camera for taking crop photos.
@@ -124,13 +123,14 @@ flutter test --reporter expanded
 ### Test Structure
 | Test File | Tests | Coverage |
 |-----------|-------|----------|
-| `test/unit_test.dart` | 17 | Validation, Models, Enums |
+| `test/unit_test.dart` | 9 | Validation, Models, Enums |
 | `test/core/services/api_client_test.dart` | 37 | API endpoints, URL building |
-| `test/widget_test.dart` | 0 | Placeholder for widget tests |
+| `test/core/services/ml_service_web_test.dart` | 8 | Web diagnosis comes from the API response |
+| `test/widget_test.dart` | 8 | Basic widgets and form validation |
 
 **Expected Output**:
 ```
-00:02 +54: All tests passed!
+00:02 +62: All tests passed!
 ```
 
 ---

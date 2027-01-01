@@ -135,6 +135,9 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
 
   String _buildSpeechText() {
     final disease = widget.result['disease'] ?? 'Unknown';
+    if (widget.result['is_healthy'] == true) {
+      return 'Diagnosis result: $disease. No disease was found.';
+    }
     final severity = widget.result['severity'] ?? 'Unknown';
     final steps = widget.result['treatment_steps'] as List? ?? [];
 

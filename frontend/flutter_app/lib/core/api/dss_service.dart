@@ -9,7 +9,7 @@ final dssServiceProvider = Provider<DSSService>((ref) {
 
 /// Service for getting DSS advisory recommendations from the backend.
 ///
-/// After on-device TFLite disease classification, this service sends the
+/// After the backend has classified the photo, this service sends the
 /// disease label + weather data + farmer inputs to the backend DSS engine
 /// to get risk-scored treatment recommendations.
 class DSSService {

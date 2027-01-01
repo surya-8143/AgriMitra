@@ -4,14 +4,13 @@
 
 The AI Crop Disease Diagnosis System uses **server-side Keras/TFLite inference** combined with a **backend Decision Support System (DSS)** to provide comprehensive plant disease diagnosis and actionable treatment advisories.
 
-The mobile app uploads the image to the server; the backend runs the Keras model (falling back to TFLite if needed) and returns the full diagnosis + treatment. The web app uses a local label simulation (TFLite cannot run in a browser) before calling the DSS.
+The mobile app and the web app both upload the image to the server; the backend runs the Keras model (falling back to TFLite if needed) and returns the full diagnosis + treatment. Neither app predicts anything itself: if the server cannot answer, the app shows an error and no result.
 
 | Component | Where it runs | Purpose |
 |-----------|--------------|--------|
 | Disease Classification (Keras / TFLite) | FastAPI backend (server) | Detect disease from uploaded image |
 | DSS Advisory Engine (CSV-based) | FastAPI backend | Risk scoring + treatment advice |
 | Agronomy Intelligence | FastAPI backend (PostgreSQL) | Context validation + safety checks |
-| Web simulation | Flutter Web (browser) | Label simulation when TFLite unavailable |
 
 ---
 
@@ -34,7 +33,7 @@ The mobile app uploads the image to the server; the backend runs the Keras model
 - **Output**: Disease label (e.g., `apple_apple_scab`) + confidence score
 - **Accuracy**: ~92% on validation dataset
 - **Classes**: 38+ disease/healthy states across 19 crops
-- **Inference trigger**: `POST /diagnosis/predict` — Flutter mobile uploads the image; backend runs the model server-side
+- **Inference trigger**: `POST /diagnosis/predict` — the Flutter app (mobile and web) uploads the image; the backend runs the model
 
 #### Supported Crops & Diseases
 | Crop | Example Diseases |
@@ -263,6 +262,9 @@ Historical disease data in `agronomy_seasonal_patterns` table:
 
 | Scenario | Behaviour |
 |----------|-----------|
+| No model loaded | HTTP 503; the app shows the reason and no result |
+| Photo cannot be read | HTTP 422; the app asks for another photo |
+| Server not reachable | The app says that the server did not answer |
 | Unknown disease label in DSS | `ValueError` → HTTP 500 with detail |
 | Missing `disease_label` in request | HTTP 400 Bad Request |
 | Low TFLite confidence | Warning included in advisory |
