@@ -4,9 +4,9 @@
 
 This document outlines the complete testing strategy for the AI Crop Disease Diagnosis System, covering all testing tools, test cases, and expected outputs.
 
-**Total Tests: 156**
-- Backend (pytest): 58 tests
-- Flutter: 54 tests
+**Total Tests: 178**
+- Backend (pytest): 72 tests
+- Flutter: 62 tests
 - Admin Dashboard (Vitest): 22 tests
 - E2E (Playwright): 22 tests
 
@@ -49,7 +49,7 @@ vitest==4.0.18
 | Test File | Tests | Description |
 |-----------|-------|-------------|
 | `test_auth.py` | 7 | Authentication & authorization |
-| `test_diagnosis.py` | 3 | Diagnosis history & pagination |
+| `test_diagnosis.py` | 5 | Diagnosis history, pagination & prediction errors |
 | `test_questions.py` | 6 | Q&A system for farmers |
 | `test_community.py` | 6 | Community posts & comments |
 | `test_farm.py` | 5 | Farm crops & tasks |
@@ -58,7 +58,9 @@ vitest==4.0.18
 | `test_expert.py` | 9 | Expert functionality |
 | `test_admin.py` | 9 | Admin dashboard & management |
 | `test_agronomy.py` | 4 | Agronomy knowledge base |
-| **Total** | **58** | |
+| `test_assistant.py` | 8 | Assistant & weather proxies |
+| `test_seed.py` | 4 | Demo accounts exist only when switched on |
+| **Total** | **72** | |
 
 ---
 
@@ -83,6 +85,7 @@ vitest==4.0.18
 | `test_diagnosis_history_empty` | `{"diagnoses": [], "total": 0}` | 200 |
 | `test_diagnosis_history_pagination` | Paginated results with `page`, `total` | 200 |
 | `test_diagnosis_unauthorized` | Error: authentication required | 401 |
+| `test_predict_failure_is_readable_in_a_browser` | Clear reason when no model is loaded or the photo is unreadable | 503, 422 |
 
 ---
 
@@ -196,10 +199,11 @@ vitest==4.0.18
 
 | Test File | Tests | Description |
 |-----------|-------|-------------|
-| `test/unit_test.dart` | 17 | Core validation & utilities |
-| `test/widget_test.dart` | 0 | Widget rendering (placeholder) |
+| `test/unit_test.dart` | 9 | Core validation & utilities |
+| `test/widget_test.dart` | 8 | Basic widgets & form validation |
 | `test/core/services/api_client_test.dart` | 37 | API configuration tests |
-| **Total** | **54** | |
+| `test/core/services/ml_service_web_test.dart` | 8 | Web diagnosis comes from the API response |
+| **Total** | **62** | |
 
 ---
 
@@ -430,7 +434,7 @@ venv/bin/python tests/test_redis_latency.py
 
 **Expected Output:**
 ```
-=================== 58 passed, 25 warnings in 25.12s ===================
+=================== 72 passed, 27 warnings in 25.12s ===================
 ```
 
 ### Flutter
@@ -453,7 +457,7 @@ flutter test --reporter expanded
 
 **Expected Output:**
 ```
-00:02 +54: All tests passed!
+00:02 +62: All tests passed!
 ```
 
 ### Admin Dashboard

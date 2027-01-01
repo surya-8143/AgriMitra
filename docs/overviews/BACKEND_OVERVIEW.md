@@ -51,7 +51,7 @@ backend/
 │   ├── app.log             # All logs (JSON, rotating 10MB, 7-day retention)
 │   └── errors.log          # Errors only (JSON, rotating 5MB, 30-day retention)
 ├── backups/                # DB backup dumps (gitignored)
-├── tests/                  # Pytest test suite (59 tests)
+├── tests/                  # Pytest test suite (72 tests)
 ├── requirements.txt        # Python dependencies
 └── alembic.ini             # Alembic configuration
 ```
@@ -119,7 +119,7 @@ Reusable dependency injection.
 ## 🧪 Testing
 
 **Framework**: Pytest with async support
-**Total Tests**: 59 (across 10 test files)
+**Total Tests**: 72 (across 12 test files)
 
 ### Running Tests
 ```bash
@@ -148,15 +148,17 @@ pytest --cov=app --cov-report=html
 | Test File | Tests | Coverage |
 |-----------|-------|----------|
 | `test_auth.py` | 7 | Login, Register, OTP, Token Refresh |
-| `test_diagnosis.py` | 3 | History, Pagination |
+| `test_diagnosis.py` | 5 | History, Pagination, Prediction errors |
 | `test_questions.py` | 6 | Create, Answer, Rate |
 | `test_community.py` | 6 | Posts, Comments, Likes |
 | `test_farm.py` | 5 | Crops, Tasks, Completion Toggle |
 | `test_market.py` | 4 | Prices, Filters, Pagination |
 | `test_encyclopedia.py` | 5 | Crops, Diseases, Search |
 | `test_admin.py` | 9 | Dashboard, User Management |
-| `test_expert.py` | 10 | Questions, Answers, Stats |
+| `test_expert.py` | 9 | Questions, Answers, Stats |
 | `test_agronomy.py` | 4 | Rules, Constraints, Patterns |
+| `test_assistant.py` | 8 | Assistant and weather proxies |
+| `test_seed.py` | 4 | Demo accounts only when switched on |
 
 ---
 

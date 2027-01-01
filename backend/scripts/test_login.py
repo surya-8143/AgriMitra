@@ -6,15 +6,19 @@ import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from sqlalchemy import select
+from app.config import get_settings
 from app.database import async_session_maker
 from app.models.user import User
 from app.auth.jwt_handler import verify_password, hash_password
 
 async def test_admin_login():
     email = "admin@cropdiagnosis.com"
-    password = "admin_password"
-    
-    print(f"Testing login for {email} with password: {password}")
+    password = get_settings().demo_admin_password
+    if not password:
+        print("❌ Set DEMO_ADMIN_PASSWORD first (see .env.example)")
+        return
+
+    print(f"Testing login for {email}")
     
     async with async_session_maker() as db:
         result = await db.execute(select(User).where(User.email == email))
@@ -38,7 +42,7 @@ async def test_admin_login():
             print("Resetting password...")
             user.password_hash = hash_password(password)
             await db.commit()
-            print("✅ Password reset to 'admin_password'")
+            print("✅ Password reset to DEMO_ADMIN_PASSWORD")
 
 if __name__ == "__main__":
     asyncio.run(test_admin_login())

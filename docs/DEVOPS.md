@@ -226,6 +226,9 @@ Required environment variables on Render:
 | `ALLOWED_ORIGINS` | Comma-separated CORS origins (Vercel + Firebase URLs) |
 | `DEBUG` | `false` |
 
+> **Never set `SEED_DEMO_ACCOUNTS` on Render.** It creates accounts whose passwords are public in this repository. To get the first admin, register in the app with your own e-mail address, then run this in the database console:
+> `UPDATE users SET role = 'ADMIN', status = 'ACTIVE', is_verified = true WHERE email = 'you@example.com';`
+
 ### Admin Dashboard — Vercel
 
 **Live URL**: `https://ai-crop-disease-diagnosis-system.vercel.app`

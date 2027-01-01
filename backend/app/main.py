@@ -64,6 +64,14 @@ async def lifespan(app: FastAPI):
             )
         logger.warning("Using the placeholder JWT secret (DEBUG mode only). Do not deploy like this.")
 
+    if settings.seed_demo_accounts:
+        if not settings.demo_admin_password:
+            raise RuntimeError(
+                "SEED_DEMO_ACCOUNTS is on but DEMO_ADMIN_PASSWORD is not set. "
+                "Set a password for the local demo admin, or turn SEED_DEMO_ACCOUNTS off."
+            )
+        logger.warning("Demo accounts with published passwords are on. Do not deploy like this.")
+
     # Create local upload directories only when Cloudinary is not configured
     if not cloudinary_enabled:
         upload_dir = Path(settings.upload_dir)

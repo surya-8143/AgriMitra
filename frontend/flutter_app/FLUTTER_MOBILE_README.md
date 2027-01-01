@@ -159,7 +159,7 @@ static const String baseUrl = 'http://10.0.2.2:8000';
 |---------|-------|-----|
 | Login fails | Still using localhost | Update baseUrl |
 | Timeout | ngrok not running | Restart ngrok |
-| 401 error | Wrong credentials | Check default users |
+| 401 error | Wrong credentials | Demo accounts exist only if your local backend runs with `SEED_DEMO_ACCOUNTS=true` (see the main README) |
 | CORS error | Middleware missing | Enable CORS in FastAPI |
 
 ---
